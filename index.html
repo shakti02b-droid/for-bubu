@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For Bubu</title>
+<meta name="claude:search" content="A cute interactive love letter for a girlfriend named Bubu. Tap a bear, open an envelope with an apology, fill a heart meter and end with a big I love you. Pink, playful, with heart and sparkle bursts on every click. Similar to a digital valentine card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Caveat:wght@600&display=swap">
+<style>
+:root{
+  --bg1:#ffe3ec;--bg2:#e9defa;--ink:#4a2342;--soft:#8a5a82;--card:#fff9fb;--pink:#ff6fa5;--pink2:#ff9cc2;--line:#f6c5d9;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#2b1230;--bg2:#1c1635;--ink:#ffe8f1;--soft:#d8a9ca;--card:#3a1b3f;--pink:#ff7fb0;--pink2:#ff9cc2;--line:#5d2f5f}}
+:root[data-theme="dark"]{--bg1:#2b1230;--bg2:#1c1635;--ink:#ffe8f1;--soft:#d8a9ca;--card:#3a1b3f;--pink:#ff7fb0;--pink2:#ff9cc2;--line:#5d2f5f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0}
+body{font-family:'Fredoka',system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2));background-color:var(--bg1);overflow:hidden;user-select:none}
+.app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;position:relative}
+.scene{display:none;width:100%;max-width:440px;text-align:center;flex-direction:column;align-items:center;gap:16px}
+.scene.on{display:flex;animation:pop .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{from{opacity:0;transform:scale(.85) translateY(20px)}to{opacity:1;transform:none}}
+h1{font-family:'Caveat',cursive;font-size:clamp(44px,12vw,64px);margin:0;line-height:1;color:var(--pink)}
+p{margin:0;line-height:1.55;font-size:18px;color:var(--soft)}
+.btn{font:inherit;font-weight:500;font-size:18px;border:0;border-radius:999px;padding:13px 30px;color:#fff;background:var(--pink);box-shadow:0 6px 0 #d94d86;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 #d94d86}
+.btn:focus-visible,.tap:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.tap{background:none;border:0;padding:0;cursor:pointer;font-size:120px;line-height:1}
+.bear{display:inline-block;animation:sway 3s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(6deg) translateY(-6px)}}
+.bounce{animation:boing .5s}
+@keyframes boing{0%{transform:scale(1)}30%{transform:scale(1.35,.7)}60%{transform:scale(.85,1.25)}100%{transform:scale(1)}}
+.count{font-size:15px;color:var(--soft);min-height:22px}
+/* envelope */
+.env{position:relative;width:260px;height:170px;cursor:pointer;margin:50px 0 0;background:none;border:0;padding:0}
+.env .back{position:absolute;inset:0;background:var(--pink2);border-radius:10px}
+.env .flap{position:absolute;left:0;right:0;top:0;height:95px;background:var(--pink);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .5s .0s,z-index 0s .25s;z-index:3;border-radius:10px 10px 0 0}
+.env .front{position:absolute;inset:0;z-index:2;background:linear-gradient(135deg,transparent 49.5%,#ffb3d0 50%) left/50% 100% no-repeat,linear-gradient(225deg,transparent 49.5%,#ffb3d0 50%) right/50% 100% no-repeat;border-radius:10px}
+.env .heart{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:4;font-size:30px;transition:opacity .3s}
+.env.open .flap{transform:rotateX(180deg);z-index:1}
+.env.open .heart{opacity:0}
+.letter{display:none;background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:22px 20px;text-align:left;box-shadow:0 10px 30px rgba(255,111,165,.2)}
+.letter.on{display:block;animation:rise .7s cubic-bezier(.3,1.4,.5,1)}
+@keyframes rise{from{opacity:0;transform:translateY(60px) scale(.8)}to{opacity:1;transform:none}}
+.letter h2{font-family:'Caveat',cursive;font-size:32px;margin:0 0 8px;color:var(--pink)}
+.letter p{color:var(--ink);font-size:17px;margin-bottom:10px}
+.sig{font-family:'Caveat',cursive;font-size:26px;color:var(--pink);text-align:right}
+/* meter */
+.meter{width:100%;height:26px;border-radius:999px;background:var(--card);border:2px solid var(--line);overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--pink2),var(--pink));border-radius:999px;transition:width .4s cubic-bezier(.3,1.5,.5,1)}
+.big{font-size:96px;line-height:1}
+.say{min-height:52px;font-size:19px;color:var(--ink)}
+.hide{display:none}
+.dots{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;gap:8px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line);transition:.3s}
+.dots i.on{background:var(--pink);transform:scale(1.4)}
+.fx{position:fixed;pointer-events:none;z-index:99;font-size:24px;will-change:transform,opacity}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <section class="scene on" id="s0">
+    <button class="tap" id="bear" aria-label="Tap the bear"><span class="bear">🐻</span></button>
+    <h1>Hi Bubu!</h1>
+    <p>I made something just for you.<br>First, say hi to the bear.</p>
+    <div class="count" id="count">Tap the bear</div>
+    <button class="btn" data-next>Open it 💌</button>
+  </section>
+
+  <section class="scene" id="s1">
+    <p id="hint">Tap the envelope</p>
+    <button class="env" id="env" aria-label="Open the envelope"><div class="back"></div><div class="front"></div><div class="flap"></div><div class="heart">💗</div></button>
+    <div class="letter" id="letter">
+      <h2>Dear Bubu,</h2>
+      <p>I'm really sorry about last night. My internet kept failing while you were on the call with me, and I know how frustrating that was. You got upset, and you had every right to be.</p>
+      <p>I wanted to fix it and get back to you properly, but you had already fallen asleep. I hate that I let you down when I wanted to be there with you.</p>
+      <p>I'll do better. Your time with me matters a lot to me.</p>
+      <div class="sig">Your Shakti 💕</div>
+    </div>
+    <button class="btn hide" id="n1" data-next>Forgive me? 🥺</button>
+  </section>
+
+  <section class="scene" id="s2">
+    <h1>How much do I love you?</h1>
+    <button class="tap big" id="hbtn" aria-label="Tap the heart to fill the love meter"><span id="hrt">🤍</span></button>
+    <div class="meter"><div class="fill" id="fill"></div></div>
+    <div class="say" id="say">Tap the heart and find out</div>
+    <button class="btn hide" id="n2" data-next>Okay, one more thing 💖</button>
+  </section>
+
+  <section class="scene" id="s3">
+    <button class="tap big" id="fin" aria-label="Send love"><span class="bear">💖</span></button>
+    <h1>I love you, Bubu.</h1>
+    <p>Every day, even on the days my internet doesn't cooperate.<br>You're my favourite person.</p>
+    <div class="count">Tap the heart as many times as you like</div>
+    <button class="btn" id="again">Read it again 🔁</button>
+  </section>
+
+  <div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const scenes=[...document.querySelectorAll('.scene')],dots=[...document.querySelectorAll('#dots i')];
+let cur=0;
+function go(i){cur=i;scenes.forEach((s,k)=>s.classList.toggle('on',k===i));dots.forEach((d,k)=>d.classList.toggle('on',k===i));}
+function burst(x,y,set,n=10,spread=110){
+  for(let i=0;i<n;i++){
+    const e=document.createElement('span');e.className='fx';
+    e.textContent=set[Math.floor(Math.random()*set.length)];
+    e.style.left=x+'px';e.style.top=y+'px';e.style.fontSize=(16+Math.random()*22)+'px';
+    document.body.appendChild(e);
+    const a=Math.random()*Math.PI*2,d=40+Math.random()*spread;
+    const dx=Math.cos(a)*d,dy=Math.sin(a)*d-60-Math.random()*60;
+    e.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:1},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(1.2) rotate(${(Math.random()-.5)*60}deg)`,opacity:0}],{duration:900+Math.random()*500,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>e.remove();
+  }
+}
+const H=['💗','💖','💕','💘','✨','🌸','🩷'];
+document.addEventListener('pointerdown',e=>burst(e.clientX,e.clientY,H,6,80));
+function bounce(el){el.classList.remove('bounce');void el.offsetWidth;el.classList.add('bounce');}
+function center(el){const r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];}
+
+document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>go(cur+1)));
+
+/* scene 0 */
+let bt=0;const bl=['Tap the bear','Hehe 🐻','Again!','He likes you','Bubu bubu bubu!','Okay he is very happy now'];
+$('#bear').addEventListener('click',()=>{bt++;bounce($('#bear'));$('#count').textContent=bl[Math.min(bt,bl.length-1)];burst(...center($('#bear')),['🐾','💕','🧸','💗'],14,150);});
+
+/* scene 1 */
+$('#env').addEventListener('click',()=>{
+  const env=$('#env');if(env.classList.contains('open'))return;
+  env.classList.add('open');$('#hint').textContent='';
+  burst(...center(env),['💌','💗','✨','🌷'],18,170);
+  setTimeout(()=>{env.style.display='none';$('#letter').classList.add('on');$('#n1').classList.remove('hide');},650);
+});
+
+/* scene 2 */
+let lv=0;
+const lines=['A little bit 🤏','A cute amount 🥰','More than my phone battery 🔋','More than all the bubble tea 🧋','More than a perfect wifi signal 📶','To the moon… 🌙','And back… 🚀','To every star ⭐','Past the stars 🌌','Infinity, plus one. 💞'];
+const faces=['🤍','🩷','💗','💖','💖','💝','💝','💞','💞','❤️‍🔥'];
+$('#hbtn').addEventListener('click',()=>{
+  if(lv>=10)return;lv++;
+  $('#fill').style.width=lv*10+'%';$('#say').textContent=lines[lv-1];$('#hrt').textContent=faces[lv-1];
+  bounce($('#hrt'));burst(...center($('#hrt')),['💗','💖','💕'],6+lv*2,60+lv*14);
+  if(lv===10){const [x,y]=center($('#hrt'));
+    for(let k=0;k<4;k++)setTimeout(()=>burst(x+(Math.random()-.5)*200,y+(Math.random()-.5)*120,['🎉','💖','✨','🌸','🎀','💗'],18,220),k*220);
+    $('#n2').classList.remove('hide');}
+});
+
+/* scene 3 */
+$('#fin').addEventListener('click',()=>{bounce($('#fin'));burst(...center($('#fin')),['💖','💗','💕','🩷','❤️','🥰','✨'],22,200);});
+$('#again').addEventListener('click',()=>{
+  lv=0;bt=0;$('#fill').style.width='0';$('#say').textContent='Tap the heart and find out';$('#hrt').textContent='🤍';$('#n2').classList.add('hide');
+  $('#env').classList.remove('open');$('#env').style.display='';$('#letter').classList.remove('on');$('#n1').classList.add('hide');$('#hint').textContent='Tap the envelope';$('#count').textContent='Tap the bear';
+  go(0);
+});
+</script>
+</body>
+</html>
